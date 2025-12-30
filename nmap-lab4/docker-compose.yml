@@ -1,0 +1,97 @@
+services:
+  # ===== HTTP decoys =====
+  decoy1:
+    image: nginx:alpine
+    container_name: lab4_decoy1
+    ports:
+      - "8080:80"
+    volumes:
+      - ./sites/decoy-1:/usr/share/nginx/html:ro
+    restart: unless-stopped
+
+  decoy2:
+    image: nginx:alpine
+    container_name: lab4_decoy2
+    ports:
+      - "8081:80"
+    volumes:
+      - ./sites/decoy-2:/usr/share/nginx/html:ro
+    restart: unless-stopped
+
+  decoy3:
+    image: nginx:alpine
+    container_name: lab4_decoy3
+    ports:
+      - "8082:80"
+    volumes:
+      - ./sites/decoy-3:/usr/share/nginx/html:ro
+    restart: unless-stopped
+
+  # ===== REAL FLAG (ONE TRUE PORT) =====
+  realflag:
+    image: nginx:alpine
+    container_name: lab4_realflag
+    ports:
+      - "9137:80"
+    volumes:
+      - ./sites/real:/usr/share/nginx/html:ro
+    restart: unless-stopped
+
+  # ===== FTP (fake flag inside file) =====
+  ftp:
+    image: fauria/vsftpd
+    container_name: lab4_ftp
+    environment:
+      - FTP_USER=lab
+      - FTP_PASS=lab123
+      - PASV_ADDRESS=127.0.0.1
+      - PASV_MIN_PORT=21100
+      - PASV_MAX_PORT=21110
+    ports:
+      - "2121:21"
+      - "21100-21110:21100-21110"
+    volumes:
+      - ./ftp:/home/vsftpd
+    restart: unless-stopped
+
+  # ===== SSH (fake flag via MOTD) =====
+  ssh:
+    image: linuxserver/openssh-server
+    container_name: lab4_ssh
+    environment:
+      - PASSWORD_ACCESS=true
+      - USER_NAME=lab
+      - USER_PASSWORD=lab123
+    ports:
+      - "2222:2222"
+    volumes:
+      - ./ssh/motd:/etc/motd:ro
+    restart: unless-stopped
+
+  # ===== Redis (fake flag in key) =====
+  redis:
+    image: redis:7-alpine
+    container_name: lab4_redis
+    ports:
+      - "6379:6379"
+    command: >
+      sh -c "redis-server --protected-mode no &
+             sleep 1 &&
+             redis-cli SET flag 'FLAG{REDIS_DECOY__TOO_EASY_TO_BE_TRUE}' >/dev/null &&
+             wait"
+    restart: unless-stopped
+
+  # ===== MySQL (fake flag in DB init) =====
+  mysql:
+    image: mysql:5.7
+    container_name: lab4_mysql
+    environment:
+      - MYSQL_ROOT_PASSWORD=root123
+      - MYSQL_DATABASE=labdb
+      - MYSQL_USER=lab
+      - MYSQL_PASSWORD=lab123
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./mysql/init:/docker-entrypoint-initdb.d:ro
+    restart: unless-stopped

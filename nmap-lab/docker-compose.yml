@@ -1,0 +1,48 @@
+services:
+  ftp:
+    image: fauria/vsftpd
+    container_name: lab_ftp
+    environment:
+      - FTP_USER=lab
+      - FTP_PASS=lab123
+      - PASV_ADDRESS=127.0.0.1
+      - PASV_MIN_PORT=21100
+      - PASV_MAX_PORT=21110
+    ports:
+      - "21:21"
+      - "21100-21110:21100-21110"
+    restart: unless-stopped
+
+  ssh:
+    image: linuxserver/openssh-server
+    container_name: lab_ssh
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Asia/Ho_Chi_Minh
+      - PASSWORD_ACCESS=true
+      - USER_NAME=lab
+      - USER_PASSWORD=lab123
+    ports:
+      - "2222:2222"
+    restart: unless-stopped
+
+  dvwa:
+    image: vulnerables/web-dvwa
+    container_name: lab_dvwa
+    ports:
+      - "8080:80"
+    restart: unless-stopped
+
+  mysql:
+    image: mysql:5.7
+    container_name: lab_mysql
+    environment:
+      - MYSQL_ROOT_PASSWORD=root123
+      - MYSQL_DATABASE=labdb
+      - MYSQL_USER=lab
+      - MYSQL_PASSWORD=lab123
+    ports:
+      - "3306:3306"
+    command: ["--bind-address=0.0.0.0"]
+    restart: unless-stopped

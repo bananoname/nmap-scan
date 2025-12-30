@@ -1,0 +1,24 @@
+services:
+  vsftpd_cve_2011_2523:
+    image: sayers3/vsftpd.2.3.4:latest
+    container_name: lab_vsftpd_234
+    ports:
+      - "2121:21"
+      # nhiều bản lab vsftpd 2.3.4 backdoor sẽ mở thêm cổng 6200 khi bị trigger,
+      # Nmap scan sẽ giúp bạn quan sát hành vi port này (nếu nó xuất hiện).
+      - "6200:6200"
+    restart: unless-stopped
+
+  shellshock_cve_2014_6271:
+    image: vulnerables/cve-2014-6271:latest
+    container_name: lab_shellshock
+    ports:
+      - "8081:80"
+    restart: unless-stopped
+
+  dvwa:
+    image: vulnerables/web-dvwa:latest
+    container_name: lab_dvwa
+    ports:
+      - "8080:80"
+    restart: unless-stopped
